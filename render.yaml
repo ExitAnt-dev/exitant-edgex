@@ -3,7 +3,7 @@ services:
     name: exitant-edgex
     runtime: image
     plan: starter
-    region: frankfurt
+    region: frankfurt   # same service, region and disk as the previous ExitAnt EdgeX (Fibo R-R) image — existing services just redeploy
     numInstances: 1
     image:
       url: docker.io/exitant/exitant-edgex:latest
