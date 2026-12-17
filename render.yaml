@@ -12,8 +12,6 @@ services:
       mountPath: /data
       sizeGB: 1
     envVars:
-      - key: EDGEX_ACCOUNT_ID
-        sync: false
       - key: API_KEY
         sync: false
       - key: SECRET_KEY

@@ -29,10 +29,19 @@ redeploys with the same disk).
 ## Before you deploy
 
 - **An edgeX account with USDC.** Connect your wallet at [edgex.exchange](https://pro.edgex.exchange) and deposit USDC.
-- **An API key for Perps V2.** In edgeX, open **API Management → Perps V2**:
-  - create an API key — you get the **API Key**, **Secret** and **Passphrase** (the secret is shown once: copy it then);
-  - open **SDK Signer** — it shows your **Account ID** and the **Private Key (Signer Key)** the bot signs orders with.
-    This is the L2 trading key of edgeX, **not** your wallet's private key or recovery phrase.
+- **Keys from API Management → Perps.** In the edgeX web app, open **API Management** and its **Perps** tab. Each row
+  of the table has the columns **Account**, **Account ID**, **Trading Key**, **SDK Signer** and **Created at**
+  (create an SDK Signer there if you have none — each address can create a maximum of 6 SDK Signers):
+  - **Account ID** column → `EDGEX_ACCOUNT_ID` (optional, see below);
+  - **Trading Key** column → press **View** and copy the key it reveals (64 hex characters) → `EDGEX_PRIVATE_KEY`.
+    The `0x…` address shown in the column itself (40 hex characters) is **not** the key — the bot rejects it with a
+    message telling you to press View. The Trading Key is the key the bot signs orders with (the official edgeX SDK
+    calls it `trading_private_key`); it is **not** your wallet's private key or recovery phrase;
+  - **API access needs staked EDGE.** edgeX unlocks API keys only after you stake at least **1,000 EDGE** from your
+    Spot account ([edgex-api](https://pro.edgex.exchange/edgex-api): Stake → Create API Key). Until then **Details** shows
+    nothing and the bot cannot read your account. Staked EDGE stays yours but is locked and moves with the EDGE price.
+  - **SDK Signer** column → **Details** shows the **API Key**, **Secret** and **Passphrase** → `API_KEY`,
+    `SECRET_KEY`, `PASSPHRASE`.
 - **Symbols.** This build trades eight perpetuals: BTC, ETH, SOL, HYPE, BNB, ZEC, XAU (gold) and NVDA (stock).
   NVDA follows US market hours: while the market is closed edgeX takes no market orders, so the bot places an
   immediate-or-cancel limit order at the edge of the allowed price range instead, and skips the entry if it does not fill.
@@ -47,13 +56,23 @@ redeploys with the same disk).
 
 | Variable | What to enter |
 |---|---|
-| `EDGEX_ACCOUNT_ID` | Your edgeX **Account ID** (digits only) — shown on the SDK Signer screen |
-| `API_KEY` | The **API Key** of the Perps V2 key |
-| `SECRET_KEY` | The **Secret** of the same key |
-| `PASSPHRASE` | The **Passphrase** of the same key |
-| `EDGEX_PRIVATE_KEY` | The **Private Key (Signer Key)** from SDK Signer — 64 hex characters, the `0x` prefix is optional |
+| `API_KEY` | The **API Key** from SDK Signer → Details |
+| `SECRET_KEY` | The **Secret** from the same Details |
+| `PASSPHRASE` | The **Passphrase** from the same Details |
+| `EDGEX_PRIVATE_KEY` | The key revealed by **Trading Key → View** — 64 hex characters, the `0x` prefix is optional (not the 40-character `0x…` address shown in the column) |
 | `TELEGRAM_BOT_TOKEN` | Bot token issued by [@BotFather](https://t.me/BotFather) |
 | `TELEGRAM_CHAT_ID` | Your own Telegram chat ID — the bot ignores every other sender and every group |
+
+Optional — the account number:
+
+| Variable | What to enter |
+|---|---|
+| `EDGEX_ACCOUNT_ID` | Your edgeX **Account ID** (digits only — the **Account ID** column). Leave it out and the bot finds your live perpetual account with the API key. If the key sees several accounts, the bot asks you in Telegram which one to trade (masked number + account name) and remembers the choice across restarts. If it is set, the bot uses exactly this account |
+
+If the bot says no live account was found, check that `API_KEY` · `SECRET_KEY` · `PASSPHRASE` come from
+**SDK Signer → Details** on the **Perps** tab of API Management and that this SDK Signer was not deleted. If it says the
+Trading Key is not registered to the account, press **View** in the **Trading Key** column of the row whose
+**Account ID** is that account and copy that key.
 
 Optional — only if your edgeX **Demo Trading** account uses its own values. Add them yourself under Render →
 Environment; anything left out falls back to the live value above:
@@ -61,8 +80,8 @@ Environment; anything left out falls back to the live value above:
 | Variable | What to enter |
 |---|---|
 | `EDGEX_DEMO_ACCOUNT_ID` | The demo account's ID (digits). Leave it out and the bot finds the demo account itself |
-| `EDGEX_DEMO_API_KEY` · `EDGEX_DEMO_SECRET_KEY` · `EDGEX_DEMO_PASSPHRASE` | A Perps V2 API key created while the demo account is selected |
-| `EDGEX_DEMO_PRIVATE_KEY` | The demo account's Private Key (Signer Key) from SDK Signer |
+| `EDGEX_DEMO_API_KEY` · `EDGEX_DEMO_SECRET_KEY` · `EDGEX_DEMO_PASSPHRASE` | SDK Signer → Details of an SDK Signer created while the demo account is selected |
+| `EDGEX_DEMO_PRIVATE_KEY` | The demo account's key from **Trading Key → View** |
 
 Nothing else to configure: the exchange, trading mode and state-file location are built into the image.
 
