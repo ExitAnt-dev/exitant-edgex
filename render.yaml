@@ -1,0 +1,28 @@
+services:
+  - type: worker
+    name: exitant-edgex
+    runtime: image
+    plan: starter
+    region: frankfurt
+    numInstances: 1
+    image:
+      url: docker.io/exitant/exitant-edgex:latest
+    disk:
+      name: exitant-edgex-state
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: EDGEX_ACCOUNT_ID
+        sync: false
+      - key: API_KEY
+        sync: false
+      - key: SECRET_KEY
+        sync: false
+      - key: PASSPHRASE
+        sync: false
+      - key: EDGEX_PRIVATE_KEY
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
